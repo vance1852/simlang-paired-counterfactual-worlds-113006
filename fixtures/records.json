@@ -1,0 +1,57 @@
+{
+  "targets": {
+    "lab": {
+      "shared": true,
+      "deterministic": true,
+      "rounds": 2
+    },
+    "compact": {
+      "shared": false,
+      "deterministic": true,
+      "rounds": 2
+    }
+  },
+  "hypotheses": [
+    {
+      "grip": 0,
+      "momentum": 1
+    },
+    {
+      "grip": 1,
+      "momentum": 2
+    }
+  ],
+  "alternative": "drive=0",
+  "events": [
+    {
+      "device": "trial",
+      "kind": "observed",
+      "revision": 1,
+      "travel": 2
+    },
+    {
+      "device": "lab",
+      "kind": "reply",
+      "evidence": 1,
+      "grip": 0,
+      "momentum": 1,
+      "drive": 0,
+      "travel": 1
+    },
+    {
+      "device": "lab",
+      "kind": "reply",
+      "evidence": 1,
+      "grip": 1,
+      "momentum": 2,
+      "drive": 0,
+      "travel": 1
+    },
+    {
+      "device": "trial",
+      "kind": "observed",
+      "revision": 2,
+      "grip": 1
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+cause grip in {0,1};
+cause momentum in {1,2};
+action drive = 1;
+state travel = momentum + drive - grip;
+observe travel = 2;
+intervene drive := 0;
+query pair(travel, grip), and travel <= grip;
