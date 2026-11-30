@@ -1,0 +1,41 @@
+# 模型车坡道试验（本地场景语言）
+# 离散时间：每步 dt 秒。v 为速度，x 为滑行距离，stopped 为已停标志。
+# 外因 mu（地面阻力）与 v0（初速度）有界；drive 是可替换的驱动指令方程。
+scenario ramp-car;
+
+const g = 10;
+const angle = 0.2;
+const dt = 1;
+const horizon = 18;
+const downhill = g * sin(angle);
+
+# 有界外因：每次重新抽路况会得到另一趟
+cause mu in {0.10, 0.21};
+cause v0 in {1.0, 2.0};
+
+# 可替换的动作方程（驱动指令，每步作用于速度）
+# 高速段随速度加力（保留对同次作用状态 prev(v) 的依赖），低速段保持恒定减速度
+action drive = 0;
+action drive as brake = ifelse(step == 0, 0, min(-1.5, -0.5 * prev(v)));
+# 温和刹车：用于演示另一版动作方程有不同的 basisHash
+action drive as softbrake = ifelse(step == 0, 0, -0.5);
+
+# 可读状态：初值方程 + 时序递推方程
+# 加速度 = 下滑分量 sin(angle)*g - 阻力 mu*g，再叠加驱动指令
+state v init = v0 + drive;
+state v[step] = max(v[step - 1] + (downhill - mu * g) * dt + drive, 0);
+state x init = v[0] * dt;
+state x[step] = prev(x) + v[step] * dt;
+state stopped init = v[0] <= 0;
+state stopped[step] = prev(stopped) or v[step] <= 0;
+
+# 观测窗口：stopStep 是命名测量；lateStop 是布尔测量，observe 约束声明“停得晚”为已见事实
+observe stopStep = firstTrue(stopped, horizon) for step horizon;
+observe lateStop = stopStep >= 15;
+observe lateStop == true;
+
+# 干预：把这一趟的驱动指令换成刹车版本
+intervene use drive brake;
+
+# 配对查询：关注停车步号与最终位移，以及是否在 12 步内停下
+query pair(stopStep, final(x));

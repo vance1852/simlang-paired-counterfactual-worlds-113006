@@ -1,0 +1,16 @@
+{
+  "name": "scm-counterfactual-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "本地场景语言、结构因果反事实执行与试验交付",
+  "bin": {
+    "scm": "bin/scm.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
